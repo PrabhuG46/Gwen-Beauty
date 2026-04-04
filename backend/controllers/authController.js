@@ -127,8 +127,8 @@ exports.register = async (req, res) => {
         .json({ message: "User already exists with this email or phone" });
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // Removed redundant hashing. The User model handles this in the pre('save') hook.
+    // const hashedPassword = await bcrypt.hash(password, 10);
 
     // Parse address
     const parsedAddress =
@@ -141,7 +141,7 @@ exports.register = async (req, res) => {
       name,
       email,
       phone,
-      password: hashedPassword,
+      password, // Use plain password, Model handles hashing
       address: parsedAddress,
       role: "user",
     });
@@ -356,8 +356,8 @@ exports.login = async (req, res) => {
         .json({ message: "No account found with this phone number" });
     }
 
-    // Verify password
-    const isMatch = await bcrypt.compare(password, user.password);
+    // Verify password using User model method
+    const isMatch = await user.comparePassword(password);
     if (!isMatch) {
       return res.status(400).json({ message: "Incorrect password" });
     }

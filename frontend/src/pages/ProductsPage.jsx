@@ -46,11 +46,14 @@ export default function ProductsPage() {
 
         {/* ── Smart Features ── */}
         <div style={{ marginBottom: '2rem' }}>
-          <SmartSearch onResults={(res) => {
+          <SmartSearch onProductModal={onProductModal} onResults={(res) => {
             // Note: in a true production app, we would bind these results to the global product list filtering mechanism
             // For now, this lets the component breathe and function.
           }} />
-          <RoutineCheckout onAddAllToCart={(prod) => addToCart && addToCart(prod)} />
+          <RoutineCheckout 
+            onProductModal={onProductModal}
+            onAddAllToCart={(prod) => addToCart && addToCart(prod)} 
+          />
         </div>
 
         {searchQuery && (

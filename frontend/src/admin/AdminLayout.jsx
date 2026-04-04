@@ -116,6 +116,15 @@ export default function AdminLayout() {
     } catch { }
   }
 
+  async function deleteReview(id) {
+    if (!confirm('Permanently delete this review from the studio and database?')) return;
+    try {
+      const res = await fetch(`${API_URL}/admin/reviews/${id}`, { method: 'DELETE', headers: authHeader });
+      if (res.ok) loadReviews();
+      else alert('Failed to delete review');
+    } catch { alert('Network error'); }
+  }
+
   // Product CRUD
   function openProductModal(product = null) {
     setEditingProduct(product);
@@ -241,6 +250,7 @@ export default function AdminLayout() {
                 { label: 'Inventory List', val: stats.totalProducts },
                 { label: 'Studio Orders', val: stats.totalOrders },
                 { label: 'Members', val: stats.totalUsers },
+                { label: 'Total Reviews', val: stats.totalReviews || 0 },
                 { label: 'Studio Revenue', val: `₹${stats.totalRevenue}` },
               ].map((s, i) => (
                 <div key={s.label} className="admin-stat-card" style={{ animationDelay: `${(i + 1) * 0.1}s` }}>
@@ -373,7 +383,7 @@ export default function AdminLayout() {
             <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.8rem', marginBottom: '2rem' }}>Product Reviews</h2>
             <div style={{ overflowX: 'auto' }}>
               <table>
-                <thead><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Title</th><th>Comment</th><th>Date</th></tr></thead>
+                <thead><tr><th>Product</th><th>Reviewer</th><th>Rating</th><th>Title</th><th>Comment</th><th>Date</th><th>Action</th></tr></thead>
                 <tbody>
                   {reviews.map(r => (
                     <tr key={r._id}>
@@ -382,6 +392,7 @@ export default function AdminLayout() {
                       <td style={{ fontWeight: 500 }}>{r.title}</td>
                       <td style={{ fontSize: '0.85rem', maxWidth: '250px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={r.comment}>{r.comment}</td>
                       <td style={{ color: '#999' }}>{new Date(r.createdAt).toLocaleDateString()}</td>
+                      <td><button className="admin-btn admin-btn-danger" onClick={() => deleteReview(r._id)}>Remove</button></td>
                     </tr>
                   ))}
                 </tbody>

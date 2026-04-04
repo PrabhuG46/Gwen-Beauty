@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { API_URL } from '../config';
+import { API_URL, G_HEADERS } from '../config';
 import { Heart } from 'lucide-react';
 import DupeFinder from './DupeFinder';
 
@@ -29,6 +29,35 @@ export default function ProductModal({ productId, onClose, onBuyNow }) {
   const [hoverRating, setHoverRating] = useState(0);
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewBody, setReviewBody] = useState('');
+  // Subscription state
+  const [subOpen, setSubOpen] = useState(false);
+  const [subFreq, setSubFreq] = useState('monthly');
+  const [subQty, setSubQty] = useState(1);
+  const [subLoading, setSubLoading] = useState(false);
+  const [subSuccess, setSubSuccess] = useState(false);
+
+  async function handleSubscribe() {
+    const token = localStorage.getItem('userToken');
+    const u = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!u || !token) { showNotification('Please sign in to subscribe.'); return; }
+    setSubLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/subscription`, {
+        method: 'POST',
+        headers: { ...G_HEADERS, Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ productId, frequency: subFreq, quantity: subQty }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSubSuccess(true);
+        showNotification('✅ Subscribed! View it in your Profile → Subscriptions.');
+        setSubOpen(false);
+      } else {
+        showNotification(data.message || 'Failed to subscribe.');
+      }
+    } catch { showNotification('Connection error.'); }
+    setSubLoading(false);
+  }
 
   const product = products.find(p => p._id === productId);
   const qty = product ? getProductQty(product._id) : 0;
@@ -42,13 +71,17 @@ export default function ProductModal({ productId, onClose, onBuyNow }) {
       setRating(0);
       setReviewTitle('');
       setReviewBody('');
+      setSubOpen(false);
+      setSubSuccess(false);
+      setSubFreq('monthly');
+      setSubQty(1);
       loadReviews();
     }
   }, [productId]);
 
   async function loadReviews() {
     try {
-      const res = await fetch(`${API_URL}/reviews/${productId}`);
+      const res = await fetch(`${API_URL}/reviews/${productId}`, { headers: G_HEADERS });
       const data = await res.json();
       setReviews(data);
     } catch {
@@ -66,7 +99,7 @@ export default function ProductModal({ productId, onClose, onBuyNow }) {
     try {
       const res = await fetch(`${API_URL}/reviews/${productId}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        headers: { ...G_HEADERS, Authorization: `Bearer ${token}` },
         body: JSON.stringify({ rating, title: reviewTitle, comment: reviewBody }),
       });
       const data = await res.json();
@@ -214,10 +247,79 @@ export default function ProductModal({ productId, onClose, onBuyNow }) {
                   style={inWL ? { color: '#e91e63', borderColor: '#e91e63' } : {}}
                 ><Heart size={20} fill={inWL ? "currentColor" : "transparent"} strokeWidth={inWL ? 0 : 1.5} color={inWL ? "currentColor" : "currentColor"} style={{ display: 'inline-block', verticalAlign: 'middle' }} /></button>
               </div>
+
+              {/* ── Subscribe & Save ── */}
+              <div style={{ marginTop: '1rem', borderTop: '1px solid var(--border)', paddingTop: '1rem' }}>
+                {subSuccess ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 14px', background: '#f0faf2', border: '1px solid #a5d6a7', borderRadius: '8px', fontSize: '0.82rem', color: '#2e7d32' }}>
+                    <span>✅</span>
+                    <span>Subscribed! <a href="/profile" onClick={onClose} style={{ color: 'var(--accent)', fontWeight: 600, textDecoration: 'underline' }}>View in Profile → Subscriptions</a></span>
+                  </div>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => setSubOpen(o => !o)}
+                      style={{ width: '100%', padding: '10px 16px', background: subOpen ? 'var(--pink-light)' : 'transparent', border: '1.5px solid var(--accent)', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.82rem', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', transition: 'all 0.2s' }}
+                    >
+                      <span>🔄 Subscribe &amp; Save</span>
+                      <span style={{ fontSize: '0.7rem', background: '#f4eaf5', padding: '2px 8px', borderRadius: '20px' }}>Auto-Replenish</span>
+                    </button>
+                    {subOpen && (
+                      <div style={{ marginTop: '0.75rem', padding: '1rem', background: '#faf9f6', border: '1px solid var(--border)', borderRadius: '10px', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                          <div style={{ flex: 1, minWidth: '140px' }}>
+                            <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>Frequency</label>
+                            <select value={subFreq} onChange={e => setSubFreq(e.target.value)} style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '6px', fontFamily: 'inherit', fontSize: '0.82rem', background: '#fff' }}>
+                              <option value="monthly">Every Month</option>
+                              <option value="2months">Every 2 Months</option>
+                              <option value="3months">Every 3 Months</option>
+                            </select>
+                          </div>
+                          <div style={{ width: '80px' }}>
+                            <label style={{ fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', display: 'block', marginBottom: '4px' }}>Qty</label>
+                            <input type="number" min="1" max="10" value={subQty} onChange={e => setSubQty(Number(e.target.value))} style={{ width: '100%', padding: '8px', border: '1px solid var(--border)', borderRadius: '6px', fontFamily: 'inherit', fontSize: '0.82rem' }} />
+                          </div>
+                        </div>
+                        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--text-muted)' }}>Never run out — we'll auto-schedule your next refill. Cancel anytime from your profile.</p>
+                        <button onClick={handleSubscribe} disabled={subLoading} style={{ padding: '10px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: '0.85rem', opacity: subLoading ? 0.7 : 1 }}>
+                          {subLoading ? 'Subscribing...' : `Confirm Subscription — ₹${product.price} × ${subQty}`}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
               <DupeFinder productId={product._id} />
               <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                 {product.stock > 10 ? 'In Stock' : product.stock > 0 ? `Only ${product.stock} left!` : 'Out of Stock'}
               </p>
+
+              {/* ── Recent Reviews Preview ── */}
+              {reviews?.reviews?.length > 0 && (
+                <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--border)', paddingTop: '1.2rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                    <h3 style={{ fontSize: '0.9rem', fontWeight: 700, margin: 0 }}>Recent Reviews</h3>
+                    <button 
+                      onClick={() => setActiveTab('reviews')}
+                      style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600, padding: 0 }}
+                    >
+                      View All ({reviews.total})
+                    </button>
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                    {reviews.reviews.slice(0, 2).map((r) => (
+                      <div key={r._id} style={{ padding: '12px', background: '#faf9f6', borderRadius: '8px', border: '1px solid #f0f0f0' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
+                          <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>{r.userName}</span>
+                          <span style={{ fontSize: '0.75rem', color: '#ff9800' }}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span>
+                        </div>
+                        <div style={{ fontSize: '0.82rem', fontWeight: 600, marginBottom: '2px' }}>{r.title}</div>
+                        <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.comment}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 

@@ -62,6 +62,8 @@ exports.getDashboardStats = async (req, res) => {
     const totalProducts = await Product.countDocuments();
     const totalOrders = await Order.countDocuments();
     const totalUsers = await User.countDocuments({ role: "user" });
+    const Review = require("../models/Review");
+    const totalReviews = await Review.countDocuments();
 
     const totalRevenue = await Order.aggregate([
       { $match: { paymentStatus: "Paid" } },
@@ -91,6 +93,7 @@ exports.getDashboardStats = async (req, res) => {
         totalProducts,
         totalOrders,
         totalUsers,
+        totalReviews,
         totalRevenue: totalRevenue[0]?.total || 0,
         pendingOrders,
         deliveredOrders,
@@ -292,6 +295,25 @@ exports.getAllReviews = async (req, res) => {
     res.json(reviews);
   } catch (error) {
     console.error("Get reviews error:", error);
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+};
+
+// Delete Review (Admin)
+exports.deleteReview = async (req, res) => {
+  try {
+    const Review = require("../models/Review");
+    console.log("Deleting review:", req.params.id);
+    const review = await Review.findByIdAndDelete(req.params.id);
+
+    if (!review) {
+      return res.status(404).json({ message: "Review not found" });
+    }
+
+    console.log("Review deleted:", review._id);
+    res.json({ message: "Review deleted successfully" });
+  } catch (error) {
+    console.error("Delete review error:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
 };

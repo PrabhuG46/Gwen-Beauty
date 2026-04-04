@@ -31,5 +31,6 @@ router.put(
 
 // Review Management (Admin only)
 router.get("/reviews", adminAuth, adminController.getAllReviews);
+router.delete("/reviews/:id", adminAuth, adminController.deleteReview);
 
 module.exports = router;

@@ -19,21 +19,22 @@ export default function HomePage() {
 
   return (
     <div id="homePage">
-      <div style={{ margin: '2rem',marginLeft: '3.8rem',marginRight: '3.8rem' }}>
-                <SmartSearch onResults={(res) => {
-                  // Note: in a true production app, we would bind these results to the global product list filtering mechanism
-                  // For now, this lets the component breathe and function.
-                }} />
-                
-              </div>
+      <div className="container" style={{ marginTop: '2rem', marginBottom: '2rem' }}>
+        <SmartSearch onProductModal={onProductModal} onResults={(res) => {
+          // Note: in a true production app, we would bind these results to the global product list filtering mechanism
+          // For now, this lets the component breathe and function.
+        }} />
+      </div>
       {/* Hero Banner */}
-      <section className="hero">
-        <div className="hero-content-inner">
-          <span className="hero-badge">New Arrivals 2026</span>
-          <h1>Discover Your<br />Radiance</h1>
-          <button className="hero-btn" onClick={() => navigate('/products')}>Shop Now</button>
-        </div>
-      </section>
+      <div className="container">
+        <section className="hero">
+          <div className="hero-content-inner">
+            <span className="hero-badge">New Arrivals 2026</span>
+            <h1>Discover Your<br />Radiance</h1>
+            <button className="hero-btn" onClick={() => navigate('/products')}>Shop Now</button>
+          </div>
+        </section>
+      </div>
 
       <div className="container">
         <h2 className="section-title">Featured Products</h2>

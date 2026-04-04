@@ -12,7 +12,7 @@ const STEP_ICONS = {
 };
 const STEP_ORDER = ['cleanser', 'toner', 'serum', 'moisturizer', 'sunscreen'];
 
-export default function RoutineCheckout({ onAddAllToCart }) {
+export default function RoutineCheckout({ onAddAllToCart, onProductModal }) {
   const [routine, setRoutine] = useState({});
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
@@ -54,8 +54,25 @@ export default function RoutineCheckout({ onAddAllToCart }) {
             {STEP_ORDER.filter(s => routine[s]).map((step, idx) => {
               const p = routine[step];
               return (
-                <div key={step} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: '#fff', borderRadius: '8px', padding: '0.6rem 0.8rem', border: '1px solid var(--border)' }}>
-                  <div style={{ width: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{STEP_ICONS[step]}</div>
+                <div 
+                  key={step} 
+                  onClick={() => onProductModal?.(p._id)}
+                  className="routine-step-row"
+                  style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    gap: '0.75rem', 
+                    background: '#fff', 
+                    borderRadius: '8px', 
+                    padding: '0.6rem 0.8rem', 
+                    border: '1px solid var(--border)', 
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                  }}
+                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.05)'; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; }}
+                >
+                  <div style={{ width: '28px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{STEP_ICONS[step]}</div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-muted)' }}>Step {idx + 1} — {step}</div>
                     <div style={{ fontSize: '0.85rem', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>

@@ -9,7 +9,7 @@ import ProductModal from './ProductModal';
 import PaymentModal from './PaymentModal';
 import GlobalLoader from './GlobalLoader';
 import MobileBottomNav from './MobileBottomNav';
-import { API_URL } from '../config';
+import { API_URL, G_HEADERS } from '../config';
 
 export default function Layout() {
   const { loaderActive, loaderText, products, setProducts, showLoader, hideLoader, syncWishlist, showNotification } = useApp();
@@ -25,7 +25,7 @@ export default function Layout() {
     async function fetchProducts() {
       showLoader('Waking up server... This may take up to 45s initially');
       try {
-        const res = await fetch(`${API_URL}/products`);
+        const res = await fetch(`${API_URL}/products`, { headers: G_HEADERS });
         if (!res.ok) throw new Error();
         const data = await res.json();
         setProducts(data);
@@ -42,7 +42,7 @@ export default function Layout() {
   useEffect(() => {
     const token = localStorage.getItem('userToken');
     if (token) {
-      fetch(`${API_URL}/auth/profile`, { headers: { Authorization: `Bearer ${token}` } })
+      fetch(`${API_URL}/auth/profile`, { headers: { ...G_HEADERS, Authorization: `Bearer ${token}` } })
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (data?.wishlist) syncWishlist(data.wishlist);

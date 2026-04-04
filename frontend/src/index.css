@@ -338,8 +338,8 @@ h1, h2, h3, h4, h5, h6 {
 /* ── Hero ── */
 .hero {
   min-height: 42vh;
-  margin: 0.5rem auto 1.5rem;
-  width: 92%;
+  margin: 0.5rem 0 1.5rem;
+  width: 100%;
   padding: 3rem 5%;
   display: flex;
   align-items: flex-end;

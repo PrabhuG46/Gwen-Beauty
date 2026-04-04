@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { IconUser, IconCamera, IconRefresh, IconBox, IconHeart, IconMicroscope, IconCloud, IconSparkle } from '../components/Icons';
 import ProductCard from '../components/ProductCard';
-import { API_URL } from '../config';
+import { API_URL, G_HEADERS } from '../config';
 import SkinProgressTracker from '../components/SkinProgressTracker';
 import SubscriptionPanel from '../components/SubscriptionPanel';
 import PersonalizedOffers from '../components/PersonalizedOffers';
@@ -92,7 +92,7 @@ function AuthPanel({ onLogin, initialMode = 'login', initialEmail = '' }) {
     try {
       const res = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: G_HEADERS,
         body: JSON.stringify({ phone: loginPhone, password: loginPassword }),
       });
       const data = await res.json();
@@ -116,7 +116,7 @@ function AuthPanel({ onLogin, initialMode = 'login', initialEmail = '' }) {
     try {
       const res = await fetch(`${API_URL}/auth/register`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: G_HEADERS,
         body: JSON.stringify({ name: signupName, email: signupEmail, phone: signupPhone, address: signupAddress, password: signupPassword }),
       });
       const data = await res.json();

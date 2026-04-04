@@ -5,7 +5,7 @@ import { API_URL } from '../config';
 const CONCERNS = ['acne', 'dark spots', 'dryness', 'brightening', 'anti-aging', 'hydration'];
 const SKIN_TYPES = ['oily', 'dry', 'combination', 'sensitive', 'normal'];
 
-export default function SmartSearch({ onResults, onClose }) {
+export default function SmartSearch({ onResults, onClose, onProductModal }) {
   const [query, setQuery] = useState('');
   const [concern, setConcern] = useState('');
   const [skinType, setSkinType] = useState('');
@@ -48,7 +48,7 @@ export default function SmartSearch({ onResults, onClose }) {
       {/* Search Bar */}
       <form onSubmit={handleSearch} style={{ display: 'flex', alignItems: 'center', padding: '1rem 1.2rem', borderBottom: '1px solid var(--border)', gap: '0.75rem' }}>
         
-          <svg className="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg className="icon-svg" style={{ flexShrink: 0 }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20L16 16" />
           </svg>
@@ -58,12 +58,12 @@ export default function SmartSearch({ onResults, onClose }) {
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Try: 'acne under 500' or 'oily skin serum'..."
-          style={{ flex: 1, border: 'none', outline: 'none', fontSize: '0.95rem', fontFamily: 'inherit', background: 'transparent', color: 'var(--text-main)' }}
+          style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', fontSize: '0.95rem', fontFamily: 'inherit', background: 'transparent', color: 'var(--text-main)' }}
         />
         {(query || concern || skinType || maxPrice) && (
-          <button type="button" onClick={clearAll} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1rem' }}>✕</button>
+          <button type="button" onClick={clearAll} style={{ background: 'none', flexShrink: 0, border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '1rem' }}>✕</button>
         )}
-        <button type="submit" style={{ padding: '7px 18px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.82rem' }}>
+        <button type="submit" style={{ padding: '7px 18px', background: 'var(--accent)', color: '#fff', border: 'none', borderRadius: '8px', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 600, fontSize: '0.82rem', flexShrink: 0, whiteSpace: 'nowrap' }}>
           {loading ? '...' : 'Search'}
         </button>
       </form>
@@ -121,6 +121,10 @@ export default function SmartSearch({ onResults, onClose }) {
                   <div key={p._id} style={{ display: 'flex', gap: '0.75rem', alignItems: 'center', padding: '0.6rem', borderRadius: '8px', background: '#faf9f6', border: '1px solid var(--border)', cursor: 'pointer', transition: 'background 0.15s' }}
                     onMouseEnter={e => e.currentTarget.style.background = '#f0e8e4'}
                     onMouseLeave={e => e.currentTarget.style.background = '#faf9f6'}
+                    onClick={() => {
+                      if (onProductModal) onProductModal(p._id);
+                      if (onClose) onClose();
+                    }}
                   >
                     {p.images?.[0] ? <img src={p.images[0]} alt={p.name} style={{ width: '44px', height: '44px', objectFit: 'cover', borderRadius: '6px', flexShrink: 0 }} /> : <div style={{ width: '44px', height: '44px', background: '#f5ede9', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🧴</div>}
                     <div style={{ flex: 1, minWidth: 0 }}>
